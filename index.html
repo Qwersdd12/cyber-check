@@ -4,157 +4,1125 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CyberCheck — Практическая цифровая гигиена</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-main: #f4f6f8; --bg-surface: #ffffff; --bg-subtle: #f8fafc;
-            --border: #e2e8f0; --border-hover: #cbd5e1;
-            --text-primary: #0f172a; --text-secondary: #475569; --text-muted: #64748b;
-            --accent: #1e40af; --accent-hover: #1e3a8a; --accent-subtle: #eff6ff; --accent-border: #bfdbfe;
-            --status-ok-bg: #f0fdf4; --status-ok-text: #166534; --status-ok-border: #bbf7d0;
-            --status-warn-bg: #fffbeb; --status-warn-text: #92400e; --status-warn-border: #fde68a;
-            --status-err-bg: #fef2f2; --status-err-text: #991b1b; --status-err-border: #fecaca;
+            --bg-page: #f6f7f5;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f1f4f3;
+            --bg-glass: rgba(246, 247, 245, 0.84);
+
+            --border: rgba(24, 38, 44, 0.08);
+            --border-hover: rgba(24, 38, 44, 0.17);
+
+            --text-primary: #182328;
+            --text-secondary: #506068;
+            --text-muted: #7a8a92;
+
+            --accent: #246670;
+            --accent-hover: #1b5058;
+            --accent-subtle: #eaf3f4;
+            --accent-border: #c5dfe2;
+
+            --ok-bg: #eef7f1;
+            --ok-text: #1f5f3c;
+            --ok-border: #cbe5d4;
+
+            --warn-bg: #fdf6ea;
+            --warn-text: #8c5814;
+            --warn-border: #f1ddba;
+
+            --err-bg: #fdf1f0;
+            --err-text: #962f26;
+            --err-border: #f0cbc7;
+
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 22px;
+            --shadow-soft: 0 1px 2px rgba(24, 35, 40, 0.03), 0 10px 28px -14px rgba(24, 35, 40, 0.06);
+            --shadow-hover: 0 4px 12px rgba(24, 35, 40, 0.05), 0 16px 32px -16px rgba(24, 35, 40, 0.1);
+            --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-        body { background-color: var(--bg-main); color: var(--text-primary); line-height: 1.5; min-height: 100vh; display: flex; flex-direction: column; }
-        .top-bar { background-color: var(--bg-surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
-        .top-bar-inner { max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; flex-direction: column; gap: 12px; }
-        @media (min-width: 768px) { .top-bar-inner { flex-direction: row; align-items: center; justify-content: space-between; height: 68px; padding: 0 24px; } }
-        .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--text-primary); cursor: pointer; letter-spacing: -0.02em; }
-        .brand-badge { background: var(--accent); color: #fff; width: 30px; height: 30px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
-        .brand-sub { font-size: 12px; font-weight: 500; color: var(--text-muted); border-left: 1px solid var(--border); padding-left: 10px; margin-left: 2px; display: none; }
-        @media (min-width: 900px) { .brand-sub { display: inline; } }
-        nav { display: flex; gap: 6px; overflow-x: auto; }
-        .nav-btn { background: transparent; border: 1px solid transparent; color: var(--text-secondary); font-size: 14px; font-weight: 500; cursor: pointer; padding: 8px 14px; border-radius: 8px; transition: all 0.15s ease; white-space: nowrap; }
-        .nav-btn:hover { color: var(--text-primary); background-color: var(--bg-subtle); }
-        .nav-btn.active { color: var(--accent); background-color: var(--accent-subtle); border-color: var(--accent-border); font-weight: 600; }
-        main { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 28px 24px 48px; }
-        .card { background-color: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03); }
-        .dashboard-grid { display: grid; grid-template-columns: 1fr; gap: 20px; margin-bottom: 24px; }
-        @media (min-width: 920px) { .dashboard-grid { grid-template-columns: 1.45fr 1fr; } }
-        .hero-box { display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); }
-        .eyebrow { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); margin-bottom: 10px; display: inline-block; }
-        .hero-title { font-size: 26px; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; margin-bottom: 14px; color: var(--text-primary); }
-        @media (min-width: 768px) { .hero-title { font-size: 30px; } }
-        .hero-desc { color: var(--text-secondary); font-size: 15px; margin-bottom: 24px; max-width: 620px; }
-        .btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
-        .btn-primary { background-color: var(--accent); color: #ffffff; border: 1px solid var(--accent); padding: 11px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 0.15s; }
-        .btn-primary:hover { background-color: var(--accent-hover); }
-        .btn-secondary { background-color: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border); padding: 11px 18px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s; }
-        .btn-secondary:hover { background-color: var(--bg-subtle); border-color: var(--border-hover); }
-        .quick-check-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-        .quick-check-title { font-size: 16px; font-weight: 600; }
-        .quick-score { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 20px; background: var(--accent-subtle); color: var(--accent); }
-        .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-subtle); margin-bottom: 8px; cursor: pointer; user-select: none; transition: border-color 0.15s; }
-        .check-item:hover { border-color: var(--border-hover); }
-        .check-item input { margin-top: 3px; accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
-        .check-item span { font-size: 13.5px; color: var(--text-primary); }
-        .check-item.checked span { text-decoration: line-through; color: var(--text-muted); }
-        .pillars-section-title { font-size: 18px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
-        .grid-3 { display: grid; grid-template-columns: 1fr; gap: 16px; }
-        @media (min-width: 768px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
-        .pillar-card { display: flex; flex-direction: column; justify-content: space-between; transition: border-color 0.15s; }
-        .pillar-card:hover { border-color: var(--border-hover); }
-        .pillar-top { margin-bottom: 16px; }
-        .pillar-tag { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
-        .pillar-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
-        .pillar-card p { font-size: 13.5px; color: var(--text-secondary); }
-        .link-btn { background: none; border: none; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; padding: 0; display: inline-flex; align-items: center; gap: 4px; }
-        .link-btn:hover { text-decoration: underline; }
-        .quiz-layout { display: grid; grid-template-columns: 1fr; gap: 20px; }
-        @media (min-width: 920px) { .quiz-layout { grid-template-columns: 2.1fr 1fr; align-items: start; } }
-        .quiz-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; color: var(--text-muted); font-weight: 500; }
-        .progress-bar { width: 100%; height: 6px; background-color: var(--border); border-radius: 3px; margin-bottom: 24px; overflow: hidden; }
-        .progress-fill { height: 100%; background-color: var(--accent); width: 0%; transition: width 0.25s ease; }
-        .question-category { display: inline-block; font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-subtle); padding: 4px 10px; border-radius: 6px; margin-bottom: 12px; }
-        .question-title { font-size: 19px; font-weight: 700; margin-bottom: 8px; color: var(--text-primary); line-height: 1.35; }
-        .question-context { font-size: 14px; color: var(--text-secondary); margin-bottom: 20px; }
-        .options-list { display: flex; flex-direction: column; gap: 10px; }
-        .option-btn { background-color: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-primary); padding: 14px 16px; border-radius: 8px; text-align: left; cursor: pointer; font-size: 14.5px; width: 100%; transition: all 0.15s ease; line-height: 1.4; }
-        .option-btn:hover { border-color: var(--accent); background-color: var(--accent-subtle); }
-        .result-header { border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 20px; }
-        .badge { display: inline-block; padding: 5px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600; margin-bottom: 12px; }
-        .badge-ok { background: var(--status-ok-bg); color: var(--status-ok-text); border: 1px solid var(--status-ok-border); }
-        .badge-warn { background: var(--status-warn-bg); color: var(--status-warn-text); border: 1px solid var(--status-warn-border); }
-        .badge-err { background: var(--status-err-bg); color: var(--status-err-text); border: 1px solid var(--status-err-border); }
-        .weakness-list { display: flex; flex-direction: column; gap: 12px; margin: 16px 0 24px; }
-        .weakness-item { padding: 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-subtle); display: flex; flex-direction: column; gap: 10px; }
-        @media (min-width: 640px) { .weakness-item { flex-direction: row; justify-content: space-between; align-items: center; } }
-        .weakness-item.high-risk { border-left: 4px solid #dc2626; }
-        .weakness-item.med-risk { border-left: 4px solid #d97706; }
-        .weakness-info h4 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
-        .weakness-info p { font-size: 13.5px; color: var(--text-secondary); }
-        .section-header { margin-bottom: 20px; }
-        .section-header h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
-        .section-header p { font-size: 14.5px; color: var(--text-secondary); }
-        .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-        .filter-chip { background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-secondary); padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; }
-        .filter-chip:hover { border-color: var(--border-hover); color: var(--text-primary); }
-        .filter-chip.active { background: var(--text-primary); color: #ffffff; border-color: var(--text-primary); }
-        .articles-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
-        @media (min-width: 840px) { .articles-grid { grid-template-columns: repeat(2, 1fr); } }
-        .article-card { display: flex; flex-direction: column; justify-content: space-between; transition: box-shadow 0.25s, border-color 0.25s; }
-        .article-card.highlighted { border: 2px solid var(--accent); box-shadow: 0 0 0 4px var(--accent-subtle); }
-        .article-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-        .article-tag { font-size: 11.5px; font-weight: 600; color: var(--accent); background: var(--accent-subtle); padding: 3px 9px; border-radius: 5px; }
-        .article-time { font-size: 12px; color: var(--text-muted); }
-        .article-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 12px; }
-        .article-block { margin-bottom: 12px; font-size: 13.5px; color: var(--text-secondary); }
-        .article-block strong { color: var(--text-primary); display: block; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 3px; }
-        .action-steps { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-top: 8px; }
-        .action-steps-title { font-size: 12.5px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
-        .action-steps ul { padding-left: 18px; font-size: 13px; color: var(--text-secondary); }
-        .action-steps li { margin-bottom: 4px; }
-        .software-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-        @media (min-width: 720px) { .software-grid { grid-template-columns: repeat(2, 1fr); } }
-        @media (min-width: 1040px) { .software-grid { grid-template-columns: repeat(3, 1fr); } }
-        .software-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; justify-content: space-between; transition: border-color 0.15s; }
-        .software-card:hover { border-color: var(--accent); }
-        .sw-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-        .sw-icon { width: 42px; height: 42px; border-radius: 9px; background: var(--bg-subtle); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
-        .sw-title-group h3 { font-size: 15px; font-weight: 600; color: var(--text-primary); }
-        .sw-category-label { font-size: 11.5px; color: var(--text-muted); }
-        .sw-desc { font-size: 13.5px; color: var(--text-secondary); margin-bottom: 12px; }
-        .sw-why { font-size: 12.5px; background: var(--bg-subtle); border-top: 1px solid var(--border); padding: 8px 10px; border-radius: 6px; color: var(--text-secondary); }
-        .sw-why strong { color: var(--text-primary); }
-        footer { background: var(--bg-surface); border-top: 1px solid var(--border); padding: 20px 24px; font-size: 13px; color: var(--text-muted); }
-        .footer-inner { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; justify-content: space-between; }
-        @media (min-width: 700px) { .footer-inner { flex-direction: row; align-items: center; } }
-        .hidden { display: none !important; }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-page);
+            background-image:
+                radial-gradient(ellipse 85% 45% at 50% -8%, rgba(173, 214, 219, 0.34), transparent 72%),
+                radial-gradient(circle at 92% 14%, rgba(226, 236, 228, 0.45), transparent 42%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: clip;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Header & Navigation */
+        .top-bar {
+            background-color: var(--bg-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .top-bar-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        @media (min-width: 820px) {
+            .top-bar-inner {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                height: 74px;
+                padding: 0 28px;
+            }
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            text-align: left;
+            padding: 4px 0;
+            width: fit-content;
+        }
+
+        .brand-badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            background: var(--accent);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px -4px rgba(36, 102, 112, 0.45);
+            transition: transform var(--transition);
+        }
+
+        .brand:hover .brand-badge {
+            transform: translateY(-1px);
+        }
+
+        .brand-name {
+            font-weight: 700;
+            font-size: 17px;
+            letter-spacing: -0.025em;
+        }
+
+        .brand-sub {
+            font-size: 12.5px;
+            font-weight: 400;
+            color: var(--text-muted);
+            border-left: 1px solid var(--border-hover);
+            padding-left: 12px;
+            margin-left: 2px;
+            display: none;
+        }
+
+        @media (min-width: 980px) {
+            .brand-sub { display: inline; }
+        }
+
+        nav {
+            display: flex;
+            gap: 4px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            padding: 3px;
+            background: rgba(24, 38, 44, 0.04);
+            border-radius: 999px;
+        }
+
+        nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 9px 16px;
+            border-radius: 999px;
+            transition: all var(--transition);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .nav-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-btn.active {
+            color: var(--text-primary);
+            background-color: var(--bg-surface);
+            box-shadow: 0 1px 3px rgba(24, 35, 40, 0.08);
+            font-weight: 600;
+        }
+
+        /* Layout & Surfaces */
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 24px 16px 64px;
+        }
+
+        @media (min-width: 768px) {
+            main {
+                padding: 40px 28px 80px;
+            }
+        }
+
+        .tab-content {
+            animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        @media (min-width: 768px) {
+            .card {
+                padding: 30px;
+            }
+        }
+
+        /* Home Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-bottom: 36px;
+        }
+
+        @media (min-width: 920px) {
+            .dashboard-grid {
+                grid-template-columns: 1.4fr 1fr;
+                gap: 24px;
+            }
+        }
+
+        .hero-box {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: linear-gradient(155deg, #ffffff 0%, #f7fbfb 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--accent);
+            background: var(--accent-subtle);
+            padding: 6px 12px;
+            border-radius: 999px;
+            margin-bottom: 18px;
+            width: fit-content;
+        }
+
+        .hero-title {
+            font-size: clamp(24px, 3.4vw, 34px);
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: -0.03em;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+            max-width: 600px;
+        }
+
+        .hero-desc {
+            color: var(--text-secondary);
+            font-size: 15px;
+            line-height: 1.65;
+            margin-bottom: 28px;
+            max-width: 560px;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn-primary,
+        .btn-secondary {
+            font-family: inherit;
+            font-size: 14.5px;
+            font-weight: 600;
+            padding: 12px 22px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 46px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: #ffffff;
+            border: 1px solid var(--accent);
+            box-shadow: 0 6px 16px -8px rgba(36, 102, 112, 0.55);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+            border-color: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-hover);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--bg-subtle);
+            border-color: var(--text-muted);
+        }
+
+        @media (max-width: 520px) {
+            .btn-row .btn-primary,
+            .btn-row .btn-secondary {
+                width: 100%;
+            }
+        }
+
+        /* Checklist */
+        .quick-check-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .quick-check-title {
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+        }
+
+        .quick-score {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: var(--accent-subtle);
+            color: var(--accent);
+            white-space: nowrap;
+            transition: all var(--transition);
+        }
+
+        .quick-score.done {
+            background: var(--ok-bg);
+            color: var(--ok-text);
+        }
+
+        .quick-sub {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .checklist-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--bg-subtle);
+            cursor: pointer;
+            user-select: none;
+            transition: all var(--transition);
+        }
+
+        .check-item:hover {
+            border-color: var(--border-hover);
+            background: #ebf0ef;
+        }
+
+        .check-item input {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 19px;
+            height: 19px;
+            border-radius: 6px;
+            border: 1.5px solid var(--border-hover);
+            background: #ffffff;
+            flex-shrink: 0;
+            margin-top: 2px;
+            cursor: pointer;
+            position: relative;
+            transition: all var(--transition);
+        }
+
+        .check-item input:checked {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .check-item input:checked::after {
+            content: "";
+            position: absolute;
+            left: 5px;
+            top: 2px;
+            width: 5px;
+            height: 9px;
+            border: solid #ffffff;
+            border-width: 0 2px 2px 0;
+            transform: rotate(42deg);
+        }
+
+        .check-item span {
+            font-size: 13.5px;
+            line-height: 1.45;
+            color: var(--text-primary);
+            transition: color var(--transition);
+        }
+
+        .check-item.checked {
+            background: #fafcfb;
+            border-color: transparent;
+        }
+
+        .check-item.checked span {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        /* Pillars */
+        .pillars-section-title {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .pillars-section-title h2 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 18px;
+        }
+
+        @media (min-width: 768px) {
+            .grid-3 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .pillar-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+        }
+
+        .pillar-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--border-hover);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .pillar-top {
+            margin-bottom: 20px;
+        }
+
+        .pillar-tag {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 10px;
+        }
+
+        .pillar-card h3 {
+            font-size: 17px;
+            font-weight: 600;
+            letter-spacing: -0.015em;
+            margin-bottom: 10px;
+        }
+
+        .pillar-card p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .link-btn {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            padding: 4px 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: gap var(--transition), color var(--transition);
+        }
+
+        .link-btn:hover {
+            color: var(--accent-hover);
+            gap: 9px;
+        }
+
+        /* Quiz */
+        .quiz-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 920px) {
+            .quiz-layout {
+                grid-template-columns: 2fr 1fr;
+                align-items: start;
+                gap: 24px;
+            }
+        }
+
+        .quiz-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background-color: var(--bg-subtle);
+            border-radius: 999px;
+            margin-bottom: 26px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--accent);
+            width: 0%;
+            border-radius: 999px;
+            transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .question-category {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
+            background: var(--accent-subtle);
+            padding: 5px 12px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+        }
+
+        .question-title {
+            font-size: clamp(18px, 2.4vw, 22px);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+            line-height: 1.32;
+        }
+
+        .question-context {
+            font-size: 14.5px;
+            color: var(--text-secondary);
+            margin-bottom: 22px;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            font-family: inherit;
+            padding: 15px 18px;
+            border-radius: var(--radius-md);
+            text-align: left;
+            cursor: pointer;
+            font-size: 14.5px;
+            width: 100%;
+            min-height: 54px;
+            transition: all var(--transition);
+            line-height: 1.45;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .option-btn:hover {
+            border-color: var(--accent);
+            background-color: var(--accent-subtle);
+            transform: translateY(-1px);
+        }
+
+        .option-btn.selected {
+            border-color: var(--accent);
+            background-color: var(--accent-subtle);
+            font-weight: 500;
+        }
+
+        .quiz-footer-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 22px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .quiz-side-card {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(8px);
+        }
+
+        .quiz-side-card h3 {
+            font-size: 15.5px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .quiz-side-card p {
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+            line-height: 1.6;
+        }
+
+        .quiz-privacy-note {
+            border-top: 1px solid var(--border);
+            padding-top: 14px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Quiz Results */
+        .result-header {
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 22px;
+            margin-bottom: 22px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .badge-ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+        .badge-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+        .badge-err { background: var(--err-bg); color: var(--err-text); border: 1px solid var(--err-border); }
+
+        .result-score-line {
+            font-size: clamp(22px, 3vw, 28px);
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            margin-bottom: 8px;
+        }
+
+        .result-summary {
+            font-size: 14.5px;
+            color: var(--text-secondary);
+        }
+
+        .weakness-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .weakness-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 26px;
+        }
+
+        .weakness-item {
+            padding: 18px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--bg-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        @media (min-width: 640px) {
+            .weakness-item {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+        }
+
+        .weakness-item.high-risk {
+            border-left: 4px solid #c94a3f;
+            background: #fdf9f9;
+        }
+
+        .weakness-item.med-risk {
+            border-left: 4px solid #c98628;
+            background: #fdfbf7;
+        }
+
+        .weakness-info h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .weakness-info p {
+            font-size: 13.5px;
+            color: var(--text-secondary);
+        }
+
+        .weakness-btn {
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* Section Headers & Filters */
+        .section-header {
+            margin-bottom: 24px;
+            max-width: 680px;
+        }
+
+        .section-header h2 {
+            font-size: clamp(22px, 3vw, 28px);
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            margin-bottom: 8px;
+        }
+
+        .section-header p {
+            font-size: 15px;
+            color: var(--text-secondary);
+        }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .filter-chip {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-family: inherit;
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 500;
+            cursor: pointer;
+            min-height: 40px;
+            transition: all var(--transition);
+        }
+
+        .filter-chip:hover {
+            border-color: var(--border-hover);
+            color: var(--text-primary);
+        }
+
+        .filter-chip.active {
+            background: var(--text-primary);
+            color: #ffffff;
+            border-color: var(--text-primary);
+        }
+
+        /* Knowledge Base Articles */
+        .articles-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 860px) {
+            .articles-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .article-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            scroll-margin-top: 120px;
+            transition: box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .article-card.highlighted {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(36, 102, 112, 0.14), var(--shadow-hover);
+        }
+
+        .article-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .article-tag {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
+            background: var(--accent-subtle);
+            padding: 4px 11px;
+            border-radius: 999px;
+        }
+
+        .article-time {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .article-card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            line-height: 1.35;
+            margin-bottom: 16px;
+        }
+
+        .article-block {
+            margin-bottom: 14px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .article-block strong {
+            color: var(--text-primary);
+            display: block;
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 4px;
+        }
+
+        .action-steps {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px 18px;
+            margin-top: 10px;
+        }
+
+        .action-steps-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .action-steps ul {
+            padding-left: 18px;
+            font-size: 13.5px;
+            color: var(--text-secondary);
+        }
+
+        .action-steps li {
+            margin-bottom: 5px;
+        }
+
+        .action-steps li:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Software Grid */
+        .software-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 680px) {
+            .software-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1020px) {
+            .software-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .software-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: var(--shadow-soft);
+            transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+        }
+
+        .software-card:hover {
+            border-color: var(--accent-border);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .sw-top {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 14px;
+        }
+
+        .sw-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            background: var(--accent-subtle);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .sw-title-group {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .sw-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .sw-title-group h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        .sw-ext {
+            color: var(--text-muted);
+            flex-shrink: 0;
+            transition: transform var(--transition), color var(--transition);
+        }
+
+        .software-card:hover .sw-ext {
+            color: var(--accent);
+            transform: translate(2px, -2px);
+        }
+
+        .sw-category-label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .sw-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.55;
+            margin-bottom: 16px;
+        }
+
+        .sw-why {
+            font-size: 13px;
+            background: var(--bg-subtle);
+            padding: 11px 13px;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .sw-why strong {
+            color: var(--text-primary);
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.55);
+            padding: 24px 16px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .footer-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            justify-content: space-between;
+        }
+
+        @media (min-width: 720px) {
+            footer { padding: 24px 28px; }
+            .footer-inner {
+                flex-direction: row;
+                align-items: center;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
     </style>
 </head>
 <body>
 
     <header class="top-bar">
         <div class="top-bar-inner">
-            <div class="brand" onclick="switchTab('home')">
-                <div class="brand-badge">🛡️</div>
-                <span>CyberCheck</span>
+            <button type="button" class="brand" onclick="switchTab('home')" aria-label="На главную CyberCheck">
+                <span class="brand-badge" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3z"/>
+                        <path d="M9.5 12.2l1.8 1.8 3.6-3.8"/>
+                    </svg>
+                </span>
+                <span class="brand-name">CyberCheck</span>
                 <span class="brand-sub">Практическая цифровая гигиена</span>
-            </div>
-            <nav>
-                <button id="btn-home" class="nav-btn active" onclick="switchTab('home')">Обзор</button>
-                <button id="btn-quiz" class="nav-btn" onclick="switchTab('quiz')">Диагностика (Тест)</button>
-                <button id="btn-articles" class="nav-btn" onclick="switchTab('articles')">База знаний</button>
-                <button id="btn-software" class="nav-btn" onclick="switchTab('software')">Проверенный софт</button>
+            </button>
+
+            <nav role="tablist" aria-label="Разделы сайта">
+                <button type="button" id="btn-home" class="nav-btn active" role="tab" aria-selected="true" onclick="switchTab('home')">Обзор</button>
+                <button type="button" id="btn-quiz" class="nav-btn" role="tab" aria-selected="false" onclick="switchTab('quiz')">Диагностика</button>
+                <button type="button" id="btn-articles" class="nav-btn" role="tab" aria-selected="false" onclick="switchTab('articles')">База знаний</button>
+                <button type="button" id="btn-software" class="nav-btn" role="tab" aria-selected="false" onclick="switchTab('software')">Проверенный софт</button>
             </nav>
         </div>
     </header>
 
     <main>
         <!-- ВКЛАДКА 1: ГЛАВНАЯ -->
-        <div id="home-tab" class="tab-content">
+        <section id="home-tab" class="tab-content" aria-labelledby="hero-heading">
             <div class="dashboard-grid">
                 <div class="card hero-box">
                     <div>
                         <span class="eyebrow">Безопасность без паранойи</span>
-                        <h1 class="hero-title">Защита личных аккаунтов, финансов и данных для обычного пользователя</h1>
+                        <h1 class="hero-title" id="hero-heading">Спокойная защита личных аккаунтов, финансов и данных</h1>
                         <p class="hero-desc">
-                            Большинство взломов происходит не из-за сложных хакерских атак, а из-за одного старого пароля, отключенной двухфакторной защиты или невнимательности в мессенджере. Проверьте свои слабые места за 2 минуты и получите точечные инструкции.
+                            Большинство взломов происходит не из-за сложных атак, а из-за одного старого пароля, отключенной двухфакторной защиты или спешки в мессенджере. Проверьте свои слабые места за 2 минуты и получите понятные шаги.
                         </p>
                     </div>
                     <div class="btn-row">
-                        <button class="btn-primary" onclick="switchTab('quiz')">Начать диагностику (8 вопросов) →</button>
-                        <button class="btn-secondary" onclick="switchTab('articles')">Перейти к разборам тем</button>
+                        <button type="button" class="btn-primary" onclick="switchTab('quiz')">
+                            <span>Начать диагностику (8 вопросов)</span>
+                            <span aria-hidden="true">→</span>
+                        </button>
+                        <button type="button" class="btn-secondary" onclick="switchTab('articles')">Перейти к разборам тем</button>
                     </div>
                 </div>
 
@@ -163,101 +1131,106 @@
                         <span class="quick-check-title">Базовый минимум сегодня</span>
                         <span class="quick-score" id="checklist-counter">0 / 4 выполнено</span>
                     </div>
-                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
-                        Отметьте пункты, которые у вас уже настроены прямо сейчас:
-                    </p>
-                    <label class="check-item" onclick="updateChecklist()">
-                        <input type="checkbox" class="chk-box">
-                        <span>У основной почты уникальный пароль, которого нет на других сайтах</span>
-                    </label>
-                    <label class="check-item" onclick="updateChecklist()">
-                        <input type="checkbox" class="chk-box">
-                        <span>В Telegram включен «Облачный пароль» в настройках конфиденциальности</span>
-                    </label>
-                    <label class="check-item" onclick="updateChecklist()">
-                        <input type="checkbox" class="chk-box">
-                        <span>Вход в Госуслуги и банки защищен дополнительным кодом (2FA)</span>
-                    </label>
-                    <label class="check-item" onclick="updateChecklist()">
-                        <input type="checkbox" class="chk-box">
-                        <span>Я проверил и закрыл незнакомые «Активные сеансы» в соцсетях</span>
-                    </label>
+                    <p class="quick-sub">Отметьте пункты, которые у вас уже настроены прямо сейчас:</p>
+
+                    <div class="checklist-group" id="checklist-group">
+                        <label class="check-item">
+                            <input type="checkbox" class="chk-box" data-key="mail-pass">
+                            <span>У основной почты уникальный пароль, которого нет на других сайтах</span>
+                        </label>
+                        <label class="check-item">
+                            <input type="checkbox" class="chk-box" data-key="tg-cloud">
+                            <span>В Telegram включен «Облачный пароль» в настройках конфиденциальности</span>
+                        </label>
+                        <label class="check-item">
+                            <input type="checkbox" class="chk-box" data-key="bank-2fa">
+                            <span>Вход в Госуслуги и банки защищен дополнительным кодом (2FA)</span>
+                        </label>
+                        <label class="check-item">
+                            <input type="checkbox" class="chk-box" data-key="sessions-clean">
+                            <span>Я проверил и закрыл незнакомые «Активные сеансы» в соцсетях</span>
+                        </label>
+                    </div>
                 </div>
             </div>
 
             <div class="pillars-section-title">
-                <span>На чем чаще всего теряют аккаунты</span>
-                <button class="link-btn" onclick="switchTab('articles')">Все материалы (6) →</button>
+                <h2>На чем чаще всего теряют аккаунты</h2>
+                <button type="button" class="link-btn" onclick="switchTab('articles')">Все материалы (6) <span aria-hidden="true">→</span></button>
             </div>
 
             <div class="grid-3">
-                <div class="card pillar-card">
+                <article class="card pillar-card">
                     <div class="pillar-top">
                         <div class="pillar-tag">Угроза №1</div>
                         <h3>Один пароль на все сервисы</h3>
                         <p>Когда утекает база мелкого форума или доставки еды, злоумышленники автоматически проверяют ваш пароль на почте и в соцсетях.</p>
                     </div>
-                    <button class="link-btn" onclick="openArticle('passwords')">Как хранить пароли без блокнота →</button>
-                </div>
+                    <button type="button" class="link-btn" onclick="openArticle('passwords')">Как хранить пароли без блокнота <span aria-hidden="true">→</span></button>
+                </article>
 
-                <div class="card pillar-card">
+                <article class="card pillar-card">
                     <div class="pillar-top">
                         <div class="pillar-tag">Угроза №2</div>
                         <h3>Отсутствие второго фактора (2FA)</h3>
                         <p>Без второго кода любой, кто узнал или угадал ваш пароль, мгновенно заходит в аккаунт с другого конца света без вашего ведома.</p>
                     </div>
-                    <button class="link-btn" onclick="openArticle('2fa')">Почему важна 2FA и как ее включить →</button>
-                </div>
+                    <button type="button" class="link-btn" onclick="openArticle('2fa')">Почему важна 2FA и как ее включить <span aria-hidden="true">→</span></button>
+                </article>
 
-                <div class="card pillar-card">
+                <article class="card pillar-card">
                     <div class="pillar-top">
                         <div class="pillar-tag">Угроза №3</div>
                         <h3>Фишинг и угон мессенджеров</h3>
                         <p>Сообщения от знакомых с просьбой «проголосовать в конкурсе» или «посмотреть фото» ведут на точные копии страниц входа.</p>
                     </div>
-                    <button class="link-btn" onclick="openArticle('phishing')">Как распознать подделку за 5 секунд →</button>
-                </div>
+                    <button type="button" class="link-btn" onclick="openArticle('phishing')">Как распознать подделку за 5 секунд <span aria-hidden="true">→</span></button>
+                </article>
             </div>
-        </div>
+        </section>
 
         <!-- ВКЛАДКА 2: ТЕСТ И ДИАГНОСТИКА -->
-        <div id="quiz-tab" class="tab-content hidden">
+        <section id="quiz-tab" class="tab-content hidden" aria-label="Диагностика цифровой гигиены">
             <div class="quiz-layout">
                 <div class="card">
                     <div class="quiz-meta">
                         <span id="quiz-step-label">Вопрос 1 из 8</span>
                         <span>Практическая диагностика</span>
                     </div>
-                    <div class="progress-bar">
+                    <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-wrapper">
                         <div class="progress-fill" id="progress"></div>
                     </div>
                     <div id="quiz-container"></div>
                 </div>
 
-                <div class="card" style="background: var(--bg-subtle);">
-                    <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 10px;">Как работает диагностика</h3>
-                    <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 14px;">
-                        Вопросы основаны на реальных бытовых сценариях. Отвечайте так, как поступаете в жизни на самом деле.
+                <aside class="card quiz-side-card">
+                    <h3>Как работает диагностика</h3>
+                    <p>
+                        Вопросы основаны на реальных бытовых сценариях. Отвечайте так, как поступаете в жизни на самом деле — здесь нет оценок.
                     </p>
-                    <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 14px;">
-                        После завершения система не просто покажет баллы, а <strong>соберет список ваших уязвимых мест</strong> и даст прямые ссылки на короткие инструкции по их исправлению на этом сайте.
+                    <p>
+                        После завершения система <strong>соберет список ваших уязвимых мест</strong> и даст прямые ссылки на короткие инструкции по их исправлению прямо на этом сайте.
                     </p>
-                    <div style="border-top: 1px solid var(--border); padding-top: 12px; font-size: 12.5px; color: var(--text-muted);">
-                        Ответы обрабатываются локально в вашем браузере и никуда не отправляются.
+                    <div class="quiz-privacy-note">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span>Ответы обрабатываются локально в браузере и никуда не отправляются.</span>
                     </div>
-                </div>
+                </aside>
             </div>
-        </div>
+        </section>
 
         <!-- ВКЛАДКА 3: БАЗА ЗНАНИЙ -->
-        <div id="articles-tab" class="tab-content hidden">
+        <section id="articles-tab" class="tab-content hidden" aria-label="База знаний">
             <div class="section-header">
                 <h2>База знаний: коротко и по делу</h2>
-                <p>Разбор 6 главных тем цифровой гигиены без воды и сложной терминологии. Каждая карточка читается за 30 секунд.</p>
+                <p>Разбор 6 главных тем цифровой гигиены без воды и сложной терминологии. Каждая карточка читается за полминуты.</p>
             </div>
 
             <div class="articles-grid">
-                <div class="card article-card" id="article-passwords">
+                <article class="card article-card" id="article-passwords">
                     <div>
                         <div class="article-head">
                             <span class="article-tag">Парольная защита</span>
@@ -281,9 +1254,9 @@
                             <li>Никогда не используйте дату рождения или кличку питомца.</li>
                         </ul>
                     </div>
-                </div>
+                </article>
 
-                <div class="card article-card" id="article-2fa">
+                <article class="card article-card" id="article-2fa">
                     <div>
                         <div class="article-head">
                             <span class="article-tag">Двухфакторная защита (2FA)</span>
@@ -307,9 +1280,9 @@
                             <li>Сохраните резервные коды восстановления в надежном месте.</li>
                         </ul>
                     </div>
-                </div>
+                </article>
 
-                <div class="card article-card" id="article-phishing">
+                <article class="card article-card" id="article-phishing">
                     <div>
                         <div class="article-head">
                             <span class="article-tag">Фишинг и обман</span>
@@ -333,9 +1306,9 @@
                             <li>При странной просьбе о деньгах или голосовании — позвоните знакомому лично.</li>
                         </ul>
                     </div>
-                </div>
+                </article>
 
-                <div class="card article-card" id="article-sessions">
+                <article class="card article-card" id="article-sessions">
                     <div>
                         <div class="article-head">
                             <span class="article-tag">Контроль доступа</span>
@@ -359,9 +1332,9 @@
                             <li>Нажимайте «Завершить все другие сеансы», если видите незнакомый браузер или город.</li>
                         </ul>
                     </div>
-                </div>
+                </article>
 
-                <div class="card article-card" id="article-wifi">
+                <article class="card article-card" id="article-wifi">
                     <div>
                         <div class="article-head">
                             <span class="article-tag">Безопасность сети</span>
@@ -385,9 +1358,9 @@
                             <li>Отключите в телефоне функцию «Автоматически подключаться к открытым сетям».</li>
                         </ul>
                     </div>
-                </div>
+                </article>
 
-                <div class="card article-card" id="article-messengers">
+                <article class="card article-card" id="article-messengers">
                     <div>
                         <div class="article-head">
                             <span class="article-tag">Смартфон и чаты</span>
@@ -411,32 +1384,37 @@
                             <li>Установите PIN-код на саму SIM-карту в настройках безопасности смартфона.</li>
                         </ul>
                     </div>
-                </div>
+                </article>
             </div>
-        </div>
+        </section>
 
         <!-- ВКЛАДКА 4: ПОЛЕЗНЫЙ СОФТ -->
-        <div id="software-tab" class="tab-content hidden">
+        <section id="software-tab" class="tab-content hidden" aria-label="Проверенный софт">
             <div class="section-header">
-                <h2>Проверенные программы и сервисы на каждый день</h2>
-                <p>Простые, понятные инструменты без сложных настроек. Подходят для компьютера и смартфона.</p>
+                <h2>Проверенные программы на каждый день</h2>
+                <p>Простые, понятные инструменты без лишних настроек. Подходят для компьютера и смартфона.</p>
             </div>
 
-            <div class="filter-bar">
-                <button class="filter-chip active" onclick="filterSoftware('all', this)">Все категории (10)</button>
-                <button class="filter-chip" onclick="filterSoftware('passwords', this)">Пароли и коды 2FA</button>
-                <button class="filter-chip" onclick="filterSoftware('web', this)">Браузер и защита от рекламы</button>
-                <button class="filter-chip" onclick="filterSoftware('comm', this)">Почта, общение и файлы</button>
-                <button class="filter-chip" onclick="filterSoftware('daily', this)">Учеба и повседневное</button>
+            <div class="filter-bar" role="group" aria-label="Фильтр программ по категориям">
+                <button type="button" class="filter-chip active" onclick="filterSoftware('all', this)">Все категории (10)</button>
+                <button type="button" class="filter-chip" onclick="filterSoftware('passwords', this)">Пароли и коды 2FA</button>
+                <button type="button" class="filter-chip" onclick="filterSoftware('web', this)">Браузер и защита от рекламы</button>
+                <button type="button" class="filter-chip" onclick="filterSoftware('comm', this)">Почта, общение и файлы</button>
+                <button type="button" class="filter-chip" onclick="filterSoftware('daily', this)">Учеба и повседневное</button>
             </div>
 
             <div class="software-grid" id="software-grid">
-                <a href="https://bitwarden.com" target="_blank" class="software-card" data-cat="passwords">
+                <a href="https://bitwarden.com" target="_blank" rel="noopener noreferrer" class="software-card" data-cat="passwords">
                     <div>
                         <div class="sw-top">
-                            <div class="sw-icon">🛡️</div>
+                            <div class="sw-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3z"/><path d="M12 8v8"/></svg>
+                            </div>
                             <div class="sw-title-group">
-                                <h3>Bitwarden</h3>
+                                <div class="sw-title-row">
+                                    <h3>Bitwarden</h3>
+                                    <svg class="sw-ext" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+                                </div>
                                 <span class="sw-category-label">Менеджер паролей • Бесплатно</span>
                             </div>
                         </div>
@@ -445,12 +1423,17 @@
                     <div class="sw-why"><strong>Зачем нужно:</strong> Чтобы придумывать сложные пароли в один клик и помнить только один главный пароль.</div>
                 </a>
 
-                <a href="https://2fas.com" target="_blank" class="software-card" data-cat="passwords">
+                <a href="https://2fas.com" target="_blank" rel="noopener noreferrer" class="software-card" data-cat="passwords">
                     <div>
                         <div class="sw-top">
-                            <div class="sw-icon">📱</div>
+                            <div class="sw-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/><circle cx="12" cy="10" r="2.5"/></svg>
+                            </div>
                             <div class="sw-title-group">
-                                <h3>2FAS Authenticator</h3>
+                                <div class="sw-title-row">
+                                    <h3>2FAS Authenticator</h3>
+                                    <svg class="sw-ext" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+                                </div>
                                 <span class="sw-category-label">Коды двухфакторной защиты (2FA)</span>
                             </div>
                         </div>
@@ -459,12 +1442,17 @@
                     <div class="sw-why"><strong>Зачем нужно:</strong> Защищает аккаунты надежнее СМС и умеет делать резервную копию кодов в облако.</div>
                 </a>
 
-                <a href="https://brave.com" target="_blank" class="software-card" data-cat="web">
+                <a href="https://brave.com" target="_blank" rel="noopener noreferrer" class="software-card" data-cat="web">
                     <div>
                         <div class="sw-top">
-                            <div class="sw-icon">🦁</div>
+                            <div class="sw-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>
+                            </div>
                             <div class="sw-title-group">
-                                <h3>Brave Browser</h3>
+                                <div class="sw-title-row">
+                                    <h3>Brave Browser</h3>
+                                    <svg class="sw-ext" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+                                </div>
                                 <span class="sw-category-label">Браузер на базе Chromium</span>
                             </div>
                         </div>
@@ -473,12 +1461,17 @@
                     <div class="sw-why"><strong>Зачем нужно:</strong> Сайты открываются быстрее, а риск случайно кликнуть на фальшивый баннер минимален.</div>
                 </a>
 
-                <a href="https://adguard.com" target="_blank" class="software-card" data-cat="web">
+                <a href="https://adguard.com" target="_blank" rel="noopener noreferrer" class="software-card" data-cat="web">
                     <div>
                         <div class="sw-top">
-                            <div class="sw-icon">🛑</div>
+                            <div class="sw-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 4.5-3.2 8.2-8 9.5C7.2 20.2 4 16.5 4 12V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+                            </div>
                             <div class="sw-title-group">
-                                <h3>AdGuard</h3>
+                                <div class="sw-title-row">
+                                    <h3>AdGuard</h3>
+                                    <svg class="sw-ext" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+                                </div>
                                 <span class="sw-category-label">Расширение и фильтр трафика</span>
                             </div>
                         </div>
@@ -487,12 +1480,17 @@
                     <div class="sw-why"><strong>Зачем нужно:</strong> Останавливает загрузку мошеннических страниц еще до того, как вы введете там данные.</div>
                 </a>
 
-                <a href="https://www.virustotal.com" target="_blank" class="software-card" data-cat="web">
+                <a href="https://www.virustotal.com" target="_blank" rel="noopener noreferrer" class="software-card" data-cat="web">
                     <div>
                         <div class="sw-top">
-                            <div class="sw-icon">🔍</div>
+                            <div class="sw-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                            </div>
                             <div class="sw-title-group">
-                                <h3>VirusTotal</h3>
+                                <div class="sw-title-row">
+                                    <h3>VirusTotal</h3>
+                                    <svg class="sw-ext" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+                                </div>
                                 <span class="sw-category-label">Онлайн-проверка без установки</span>
                             </div>
                         </div>
@@ -501,12 +1499,17 @@
                     <div class="sw-why"><strong>Зачем нужно:</strong> Позволяет безопасно проверить скачанный архив или странную ссылку перед открытием.</div>
                 </a>
 
-                <a href="https://telegram.org" target="_blank" class="software-card" data-cat="comm">
+                <a href="https://telegram.org" target="_blank" rel="noopener noreferrer" class="software-card" data-cat="comm">
                     <div>
                         <div class="sw-top">
-                            <div class="sw-icon">✈️</div>
+                            <div class="sw-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5L2 12.5l7 2.5 2.5 7L21 5z"/><path d="M9 15l12-10"/></svg>
+                            </div>
                             <div class="sw-title-group">
-                                <h3>Telegram</h3>
+                                <div class="sw-title-row">
+                                    <h3>Telegram</h3>
+                                    <svg class="sw-ext" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+                                </div>
                                 <span class="sw-category-label">Мессенджер с контролем сессий</span>
                             </div>
                         </div>
@@ -515,12 +1518,17 @@
                     <div class="sw-why"><strong>Совет:</strong> Сразу включите в настройках «Облачный пароль» и скройте номер телефона от посторонних.</div>
                 </a>
 
-                <a href="https://proton.me/mail" target="_blank" class="software-card" data-cat="comm">
+                <a href="https://proton.me/mail" target="_blank" rel="noopener noreferrer" class="software-card" data-cat="comm">
                     <div>
                         <div class="sw-top">
-                            <div class="sw-icon">🔒</div>
+                            <div class="sw-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 7l9 6 9-6"/></svg>
+                            </div>
                             <div class="sw-title-group">
-                                <h3>Proton Mail</h3>
+                                <div class="sw-title-row">
+                                    <h3>Proton Mail</h3>
+                                    <svg class="sw-ext" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+                                </div>
                                 <span class="sw-category-label">Защищенная электронная почта</span>
                             </div>
                         </div>
@@ -529,12 +1537,17 @@
                     <div class="sw-why"><strong>Зачем нужно:</strong> Отлично подходит в качестве главной почты для привязки банков и важных аккаунтов.</div>
                 </a>
 
-                <a href="https://drive.google.com" target="_blank" class="software-card" data-cat="comm">
+                <a href="https://drive.google.com" target="_blank" rel="noopener noreferrer" class="software-card" data-cat="comm">
                     <div>
                         <div class="sw-top">
-                            <div class="sw-icon">📁</div>
+                            <div class="sw-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a4 4 0 0 1 1-7.8A6 6 0 0 1 16.5 7a4.5 4.5 0 0 1 2.5 8.2"/><path d="M8 17h8"/></svg>
+                            </div>
                             <div class="sw-title-group">
-                                <h3>Google Диск</h3>
+                                <div class="sw-title-row">
+                                    <h3>Google Диск</h3>
+                                    <svg class="sw-ext" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+                                </div>
                                 <span class="sw-category-label">Облачное резервное копирование</span>
                             </div>
                         </div>
@@ -543,8 +1556,465 @@
                     <div class="sw-why"><strong>Зачем нужно:</strong> Если компьютер или телефон сломается либо поймает вирус, ваши файлы останутся целы.</div>
                 </a>
 
-                <a href="https://obsidian.md" target="_blank" class="software-card" data-cat="daily">
+                <a href="https://obsidian.md" target="_blank" rel="noopener noreferrer" class="software-card" data-cat="daily">
                     <div>
                         <div class="sw-top">
-                            <div class="sw-icon">📝</div>
+                            <div class="sw-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+                            </div>
                             <div class="sw-title-group">
+                                <div class="sw-title-row">
+                                    <h3>Obsidian</h3>
+                                    <svg class="sw-ext" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+                                </div>
+                                <span class="sw-category-label">Заметки и база знаний • Локально</span>
+                            </div>
+                        </div>
+                        <p class="sw-desc">Быстрый и приватный блокнот для конспектов, списков задач и личных записей, который хранит файлы прямо у вас на диске.</p>
+                    </div>
+                    <div class="sw-why"><strong>Зачем нужно:</strong> Ваши записи принадлежат только вам, работают без интернета и не зависят от сторонних серверов.</div>
+                </a>
+
+                <a href="https://www.libreoffice.org" target="_blank" rel="noopener noreferrer" class="software-card" data-cat="daily">
+                    <div>
+                        <div class="sw-top">
+                            <div class="sw-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg>
+                            </div>
+                            <div class="sw-title-group">
+                                <div class="sw-title-row">
+                                    <h3>LibreOffice</h3>
+                                    <svg class="sw-ext" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+                                </div>
+                                <span class="sw-category-label">Офисный пакет • Открытый код</span>
+                            </div>
+                        </div>
+                        <p class="sw-desc">Бесплатная альтернатива для работы с текстами, таблицами и презентациями без подписок и ограничений.</p>
+                    </div>
+                    <div class="sw-why"><strong>Зачем нужно:</strong> Избавляет от соблазна скачивать взломанный офис и активаторы, через которые чаще всего попадают вирусы.</div>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-inner">
+            <span>CyberCheck — спокойный и понятный гид по цифровой гигиене</span>
+            <span>Все проверки выполняются локально на вашем устройстве</span>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            "use strict";
+
+            // --- 1. НАВИГАЦИЯ МЕЖДУ ВКЛАДКАМИ ---
+            const TABS = ["home", "quiz", "articles", "software"];
+
+            window.switchTab = function (tabName, shouldScroll = true) {
+                if (!TABS.includes(tabName)) return;
+
+                TABS.forEach((name) => {
+                    const panel = document.getElementById(name + "-tab");
+                    const btn = document.getElementById("btn-" + name);
+                    const isActive = name === tabName;
+
+                    if (panel) panel.classList.toggle("hidden", !isActive);
+                    if (btn) {
+                        btn.classList.toggle("active", isActive);
+                        btn.setAttribute("aria-selected", String(isActive));
+                    }
+                });
+
+                if (tabName === "quiz" && !quizInitialized) {
+                    quizInitialized = true;
+                    renderQuiz();
+                }
+
+                if (shouldScroll) {
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+            };
+
+            // --- 2. ПЕРЕХОД К КОНКРЕТНОЙ СТАТЬЕ ---
+            let highlightTimer = null;
+
+            window.openArticle = function (articleId) {
+                window.switchTab("articles", false);
+
+                document.querySelectorAll(".article-card.highlighted").forEach((el) => {
+                    el.classList.remove("highlighted");
+                });
+
+                const target = document.getElementById("article-" + articleId);
+                if (!target) {
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    return;
+                }
+
+                requestAnimationFrame(() => {
+                    target.scrollIntoView({ behavior: "smooth", block: "center" });
+                    target.classList.add("highlighted");
+
+                    if (highlightTimer) clearTimeout(highlightTimer);
+                    highlightTimer = setTimeout(() => {
+                        target.classList.remove("highlighted");
+                    }, 3600);
+                });
+            };
+
+            // --- 3. ЧЕК-ЛИСТ НА ГЛАВНОЙ ---
+            const STORAGE_KEY = "cybercheck_home_checklist_v1";
+
+            function loadChecklistState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    return raw ? JSON.parse(raw) : {};
+                } catch (e) {
+                    return {};
+                }
+            }
+
+            function saveChecklistState(state) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {
+                    // Игнорируем, если localStorage недоступен
+                }
+            }
+
+            function syncChecklistUI() {
+                const boxes = document.querySelectorAll("#checklist-group .chk-box");
+                const counter = document.getElementById("checklist-counter");
+                const state = {};
+                let checkedCount = 0;
+
+                boxes.forEach((box) => {
+                    const item = box.closest(".check-item");
+                    const isChecked = box.checked;
+                    state[box.dataset.key] = isChecked;
+                    if (isChecked) checkedCount++;
+                    if (item) item.classList.toggle("checked", isChecked);
+                });
+
+                if (counter) {
+                    counter.textContent = checkedCount === boxes.length
+                        ? checkedCount + " / " + boxes.length + " готово"
+                        : checkedCount + " / " + boxes.length + " выполнено";
+                    counter.classList.toggle("done", checkedCount === boxes.length);
+                }
+
+                saveChecklistState(state);
+            }
+
+            function initChecklist() {
+                const saved = loadChecklistState();
+                const boxes = document.querySelectorAll("#checklist-group .chk-box");
+
+                boxes.forEach((box) => {
+                    if (saved[box.dataset.key]) {
+                        box.checked = true;
+                    }
+                    box.addEventListener("change", syncChecklistUI);
+                });
+
+                syncChecklistUI();
+            }
+
+            // --- 4. ДИАГНОСТИКА (ТЕСТ ИЗ 8 ВОПРОСОВ) ---
+            const quizQuestions = [
+                {
+                    category: "Парольная защита",
+                    title: "Как вы придумываете пароли для разных сайтов (почта, маркетплейсы, соцсети)?",
+                    context: "Подумайте о последних 4–5 сервисах, где вы регистрировались.",
+                    articleId: "passwords",
+                    weaknessTitle: "Повторяющиеся или простые пароли",
+                    weaknessAdvice: "Если один небольшой сайт сольет базу, злоумышленники проверят ваш пароль на почте и в банках.",
+                    options: [
+                        { text: "Использую менеджер паролей — везде разные и сложные комбинации", score: 2 },
+                        { text: "Есть 2–3 любимых пароля, иногда меняю пару цифр в конце", score: 1 },
+                        { text: "Почти везде один и тот же удобный пароль, чтобы не забыть", score: 0 }
+                    ]
+                },
+                {
+                    category: "Двухфакторная защита (2FA)",
+                    title: "Включено ли подтверждение входа вторым кодом (2FA) на основной почте и Госуслугах?",
+                    context: "Почта — главный ключ для сброса паролей почти во всех остальных сервисах.",
+                    articleId: "2fa",
+                    weaknessTitle: "Не везде включена двухфакторная защита (2FA)",
+                    weaknessAdvice: "Без второго фактора украденного или угаданного пароля достаточно для мгновенного входа в аккаунт.",
+                    options: [
+                        { text: "Да, стоит приложение-аутентификатор или пуш/СМС на всех важных аккаунтах", score: 2 },
+                        { text: "Только в банках и Госуслугах, на почте и в соцсетях не настраивал(а)", score: 1 },
+                        { text: "Нет, захожу только по логину и паролю — так быстрее", score: 0 }
+                    ]
+                },
+                {
+                    category: "Фишинг и обман",
+                    title: "Знакомый прислал в мессенджере ссылку: «Привет! Проголосуй за племянницу в конкурсе». Ваши действия?",
+                    context: "Подобные сообщения сейчас — самый частый способ угона аккаунтов в Telegram и соцсетях.",
+                    articleId: "phishing",
+                    weaknessTitle: "Риск попасть на фишинговую страницу",
+                    weaknessAdvice: "Даже сообщение от близкого друга может отправить взломщик. Никогда не вводите коды по ссылкам из чата.",
+                    options: [
+                        { text: "Не буду переходить или сначала уточню у человека звонком / голосовым", score: 2 },
+                        { text: "Открою ссылку посмотреть, но логин и код вводить не стану", score: 1 },
+                        { text: "Быстро перейду и авторизуюсь, чтобы выручить знакомого", score: 0 }
+                    ]
+                },
+                {
+                    category: "Контроль доступа",
+                    title: "Нужно распечатать файл с чужого ПК (на работе, в учебе или копицентре). Как вы открываете почту?",
+                    context: "Речь о любом компьютере, за который после вас сядет другой человек.",
+                    articleId: "sessions",
+                    weaknessTitle: "Незавершенные входы на чужих устройствах",
+                    weaknessAdvice: "Закрытие вкладки не завершает сессию. Всегда используйте «Инкогнито» и проверяйте активные сеансы.",
+                    options: [
+                        { text: "Открываю окно «Инкогнито», а в конце нажимаю «Выйти»", score: 2 },
+                        { text: "Захожу в обычном браузере, но стараюсь не забыть выйти", score: 1 },
+                        { text: "Захожу, скачиваю документ и просто закрываю браузер крестиком", score: 0 }
+                    ]
+                },
+                {
+                    category: "Безопасность сети",
+                    title: "Вы сидите в кафе с бесплатным открытым Wi-Fi без пароля и нужно срочно перевести деньги.",
+                    context: "Открытые сети в публичных местах легко подделываются с обычного ноутбука.",
+                    articleId: "wifi",
+                    weaknessTitle: "Финансовые операции через открытый Wi-Fi",
+                    weaknessAdvice: "В кафе, отелях и ТЦ для входа в банки и оплаты всегда переключайтесь на мобильный интернет.",
+                    options: [
+                        { text: "Отключу Wi-Fi и сделаю перевод через мобильный интернет (4G/LTE)", score: 2 },
+                        { text: "Переведу через Wi-Fi, если приложение или сайт выглядят как обычно", score: 1 },
+                        { text: "Спокойно зайду в банк и оплачу через бесплатный Wi-Fi", score: 0 }
+                    ]
+                },
+                {
+                    category: "Смартфон и чаты",
+                    title: "Как у вас защищен Telegram и храните ли вы фото документов или пароли в «Избранном»?",
+                    context: "При угоне мессенджера злоумышленники первым делом проверяют чат с самим собой.",
+                    articleId: "messengers",
+                    weaknessTitle: "Уязвимость мессенджера и хранение секретов в чатах",
+                    weaknessAdvice: "Включите облачный пароль в Telegram и уберите фото паспорта и пароли из «Избранного».",
+                    options: [
+                        { text: "Включен облачный пароль, а документы и пароли в чатах не храню", score: 2 },
+                        { text: "Облачный пароль не стоит, но секретного в «Избранном» нет", score: 1 },
+                        { text: "Храню в «Избранном» фото паспорта, карт и пароли — так удобно", score: 0 }
+                    ]
+                },
+                {
+                    category: "Защита смартфона",
+                    title: "Если вы потеряете смартфон, сможет ли нашедший вытащить SIM-карту и получить ваши СМС-коды?",
+                    context: "Даже при заблокированном экране физическую SIM-карту без PIN-кода можно переставить в другой телефон.",
+                    articleId: "messengers",
+                    weaknessTitle: "SIM-карта не защищена PIN-кодом",
+                    weaknessAdvice: "Установите PIN-код на SIM-карту в настройках телефона, чтобы при потере никто не получил СМС от банков.",
+                    options: [
+                        { text: "Нет, на SIM-карте стоит PIN-код (или использую защищенную eSIM)", score: 2 },
+                        { text: "На экране есть пароль, но про PIN на SIM-карту не задумывался(ась)", score: 1 },
+                        { text: "На телефоне нет сложной блокировки, а про PIN на SIM не знаю", score: 0 }
+                    ]
+                },
+                {
+                    category: "Регулярная гигиена",
+                    title: "Когда вы в последний раз проверяли список «Активные сеансы / Устройства» в соцсетях и почте?",
+                    context: "Там отображаются все телефоны и компьютеры, которые прямо сейчас имеют доступ к вашему аккаунту.",
+                    articleId: "sessions",
+                    weaknessTitle: "Давно не проверялись активные сеансы",
+                    weaknessAdvice: "Раз в месяц заглядывайте в раздел «Устройства» в мессенджерах и почте и закрывайте старые входы.",
+                    options: [
+                        { text: "Проверяю раз в пару месяцев и завершаю лишние устройства", score: 2 },
+                        { text: "Заглядывал(а) когда-то давно, больше года назад", score: 1 },
+                        { text: "Никогда не проверял(а) и не знаю, где этот раздел", score: 0 }
+                    ]
+                }
+            ];
+
+            let quizInitialized = false;
+            let currentQuestion = 0;
+            let userAnswers = new Array(quizQuestions.length).fill(null);
+
+            function renderQuiz() {
+                const container = document.getElementById("quiz-container");
+                const stepLabel = document.getElementById("quiz-step-label");
+                const progress = document.getElementById("progress");
+                const progressWrap = document.getElementById("progress-wrapper");
+
+                if (!container) return;
+
+                if (currentQuestion >= quizQuestions.length) {
+                    renderResults();
+                    return;
+                }
+
+                const q = quizQuestions[currentQuestion];
+                const percent = Math.round((currentQuestion / quizQuestions.length) * 100);
+
+                if (stepLabel) stepLabel.textContent = "Вопрос " + (currentQuestion + 1) + " из " + quizQuestions.length;
+                if (progress) progress.style.width = percent + "%";
+                if (progressWrap) progressWrap.setAttribute("aria-valuenow", String(percent));
+
+                const selectedIdx = userAnswers[currentQuestion];
+
+                const optionsHtml = q.options.map((opt, idx) => {
+                    const isSelected = selectedIdx === idx ? " selected" : "";
+                    return `
+                        <button type="button" class="option-btn${isSelected}" onclick="selectQuizOption(${idx})">
+                            <span>${opt.text}</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; opacity:0.45;" aria-hidden="true">
+                                <path d="M9 18l6-6-6-6"/>
+                            </svg>
+                        </button>
+                    `;
+                }).join("");
+
+                const backBtnHtml = currentQuestion > 0
+                    ? `<button type="button" class="link-btn" onclick="prevQuizQuestion()">← Предыдущий вопрос</button>`
+                    : `<span></span>`;
+
+                container.innerHTML = `
+                    <div class="tab-content">
+                        <span class="question-category">${q.category}</span>
+                        <h2 class="question-title">${q.title}</h2>
+                        <p class="question-context">${q.context}</p>
+                        <div class="options-list">${optionsHtml}</div>
+                        <div class="quiz-footer-nav">
+                            ${backBtnHtml}
+                            <button type="button" class="link-btn" style="color: var(--text-muted);" onclick="restartQuiz()">Начать заново</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            window.selectQuizOption = function (optionIndex) {
+                userAnswers[currentQuestion] = optionIndex;
+                currentQuestion++;
+                renderQuiz();
+            };
+
+            window.prevQuizQuestion = function () {
+                if (currentQuestion > 0) {
+                    currentQuestion--;
+                    renderQuiz();
+                }
+            };
+
+            window.restartQuiz = function () {
+                currentQuestion = 0;
+                userAnswers = new Array(quizQuestions.length).fill(null);
+                renderQuiz();
+            };
+
+            function renderResults() {
+                const container = document.getElementById("quiz-container");
+                const stepLabel = document.getElementById("quiz-step-label");
+                const progress = document.getElementById("progress");
+                const progressWrap = document.getElementById("progress-wrapper");
+
+                if (stepLabel) stepLabel.textContent = "Диагностика завершена";
+                if (progress) progress.style.width = "100%";
+                if (progressWrap) progressWrap.setAttribute("aria-valuenow", "100");
+
+                const maxScore = quizQuestions.length * 2;
+                let totalScore = 0;
+                const weaknesses = [];
+
+                quizQuestions.forEach((q, idx) => {
+                    const ansIdx = userAnswers[idx];
+                    const score = ansIdx !== null ? q.options[ansIdx].score : 0;
+                    totalScore += score;
+
+                    if (score < 2) {
+                        weaknesses.push({
+                            risk: score === 0 ? "high-risk" : "med-risk",
+                            priority: score === 0 ? 0 : 1,
+                            title: q.weaknessTitle,
+                            advice: q.weaknessAdvice,
+                            articleId: q.articleId
+                        });
+                    }
+                });
+
+                weaknesses.sort((a, b) => a.priority - b.priority);
+
+                let badgeClass = "badge-ok";
+                let badgeText = "Высокий уровень защиты";
+                let summaryText = "Отличные привычки. Ваши основные аккаунты защищены от большинства типовых сценариев взлома.";
+
+                if (totalScore < 8) {
+                    badgeClass = "badge-err";
+                    badgeText = "Зона повышенного риска";
+                    summaryText = "Есть несколько критичных мест, через которые аккаунты уводят чаще всего. Хорошая новость — их можно закрыть за 15 минут.";
+                } else if (totalScore < 13) {
+                    badgeClass = "badge-warn";
+                    badgeText = "Средний уровень — есть что усилить";
+                    summaryText = "Базовое понимание уже есть, но пара бытовых привычек оставляет лазейки. Ниже — точечный список, с чего начать.";
+                }
+
+                let weaknessBlockHtml = "";
+                if (weaknesses.length === 0) {
+                    weaknessBlockHtml = `
+                        <div class="weakness-item" style="border-left: 4px solid var(--ok-text); background: var(--ok-bg);">
+                            <div class="weakness-info">
+                                <h4>Критичных уязвимостей не найдено</h4>
+                                <p>Продолжайте в том же духе и загляните в раздел проверенных программ — возможно, найдете полезный инструмент на каждый день.</p>
+                            </div>
+                            <button type="button" class="btn-secondary weakness-btn" onclick="switchTab('software')">Смотреть софт</button>
+                        </div>
+                    `;
+                } else {
+                    const itemsHtml = weaknesses.map((w) => `
+                        <div class="weakness-item ${w.risk}">
+                            <div class="weakness-info">
+                                <h4>${w.title}</h4>
+                                <p>${w.advice}</p>
+                            </div>
+                            <button type="button" class="btn-secondary weakness-btn" onclick="openArticle('${w.articleId}')">
+                                Инструкция →
+                            </button>
+                        </div>
+                    `).join("");
+
+                    weaknessBlockHtml = `
+                        <h3 class="weakness-title">На что обратить внимание в первую очередь (${weaknesses.length})</h3>
+                        <div class="weakness-list">${itemsHtml}</div>
+                    `;
+                }
+
+                container.innerHTML = `
+                    <div class="tab-content">
+                        <div class="result-header">
+                            <span class="badge ${badgeClass}">${badgeText}</span>
+                            <div class="result-score-line">${totalScore} из ${maxScore} баллов</div>
+                            <p class="result-summary">${summaryText}</p>
+                        </div>
+                        ${weaknessBlockHtml}
+                        <div class="btn-row">
+                            <button type="button" class="btn-primary" onclick="restartQuiz()">Пройти тест заново</button>
+                            <button type="button" class="btn-secondary" onclick="switchTab('articles')">Открыть всю базу знаний</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // --- 5. ФИЛЬТРАЦИЯ ПРОГРАММ ---
+            window.filterSoftware = function (category, clickedBtn) {
+                document.querySelectorAll(".filter-chip").forEach((chip) => {
+                    chip.classList.remove("active");
+                });
+                if (clickedBtn) clickedBtn.classList.add("active");
+
+                const cards = document.querySelectorAll("#software-grid .software-card");
+                cards.forEach((card) => {
+                    const matches = category === "all" || card.dataset.cat === category;
+                    card.classList.toggle("hidden", !matches);
+                });
+            };
+
+            // Инициализация при загрузке
+            document.addEventListener("DOMContentLoaded", () => {
+                initChecklist();
+            });
+        })();
+    </script>
+</body>
+</html>
